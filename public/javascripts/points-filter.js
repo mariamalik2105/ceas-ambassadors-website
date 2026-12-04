@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const exportButton = document.getElementById('exportPointsCsv');
   const minPointsInput = document.getElementById('minPoints');
   const maxPointsInput = document.getElementById('maxPoints');
+  const statusFilter = document.getElementById('statusFilter');
   const pointsSort = document.getElementById('pointsSort');
   const clearButton = document.getElementById('clearPointsFilters');
   const table = document.getElementById('pointsTable');
@@ -26,13 +27,25 @@ document.addEventListener('DOMContentLoaded', () => {
       ? null
       : Number(maxPointsInput.value);
 
+    const selectedStatus = statusFilter.value;
+
     let visibleRows = rows.filter((row) => {
       const points = Number(row.dataset.points);
+      const memberStatus = row.dataset.status;
 
       const meetsMinimum = minPoints === null || points >= minPoints;
       const meetsMaximum = maxPoints === null || points <= maxPoints;
 
-      const isVisible = meetsMinimum && meetsMaximum;
+      const meetsStatus = (
+        selectedStatus === 'all'
+        || memberStatus === selectedStatus
+      );
+
+      const isVisible = (
+        meetsMinimum
+        && meetsMaximum
+        && meetsStatus
+      );
 
       row.style.display = isVisible ? '' : 'none';
 
@@ -135,6 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   minPointsInput.addEventListener('input', applyFilters);
   maxPointsInput.addEventListener('input', applyFilters);
+  statusFilter.addEventListener('change', applyFilters);
   pointsSort.addEventListener('change', applyFilters);
 
   if (exportButton) {
@@ -144,6 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
   clearButton.addEventListener('click', () => {
     minPointsInput.value = '';
     maxPointsInput.value = '';
+    statusFilter.value = 'all';
     pointsSort.value = 'default';
 
     originalOrder.forEach((row) => {

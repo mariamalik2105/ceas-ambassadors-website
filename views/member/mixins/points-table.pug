@@ -21,6 +21,13 @@ mixin member-table(members, title)
             )
 
         div.points-filter-group
+            label(for='statusFilter') Status
+            select#statusFilter.points-filter-select
+                option(value='all') All Members
+                option(value='class') In Class
+                option(value='coop') On Co-op
+
+        div.points-filter-group
             label(for='pointsSort') Sort Points
             select#pointsSort.points-filter-select
                 option(value='default') Default
@@ -49,7 +56,10 @@ mixin member-table(members, title)
         tbody
             each member in members
                 - var memberPoints = member.service / 3600000
-                tr.points-member-row(data-points=memberPoints)
+                tr.points-member-row(
+                    data-points=memberPoints
+                    data-status=member.on_coop ? 'coop' : 'class'
+                )
                     td #{member.first_name} #{member.last_name}
                     td #{member.email}
                     td #{member.major}
